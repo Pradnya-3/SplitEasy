@@ -1,0 +1,272 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap");
+
+:root {
+  --bg: #f1f6f2;
+  --ink: #17352a;
+  --muted: #6b7f75;
+  --green: #1f8a5b;
+  --green-soft: #dff3e8;
+  --red: #d8452a;
+  --red-soft: #fde6e1;
+  --line: #e1ebe5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Nunito", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.app {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 16px 40px;
+}
+
+/* ---------- Top banner with 3 stat tiles ---------- */
+.hero {
+  background: var(--ink);
+  color: #fff;
+  padding: 20px 22px 22px;
+  margin: 16px 0 18px;
+  border-radius: 24px;
+}
+
+.hero h1 {
+  margin: 0 0 14px;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.stat {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 12px 14px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat small {
+  color: #a9c7b9;
+  font-size: 0.85rem;
+}
+
+.stat b {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+/* ---------- Two column layout ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Cards ---------- */
+.card {
+  background: #fff;
+  padding: 18px;
+  margin-bottom: 14px;
+  border-radius: 18px;
+  box-shadow: 0 2px 10px rgba(23, 53, 42, 0.06);
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+/* ---------- Form controls ---------- */
+input,
+select {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  font: inherit;
+  color: var(--ink);
+  background: #f7faf8;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+
+input:focus,
+select:focus,
+button:focus-visible {
+  outline: 3px solid #9ad8b9;
+  border-color: var(--green);
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+}
+
+.row input,
+.row select {
+  flex: 1;
+  min-width: 0;
+}
+
+.btn {
+  padding: 12px 20px;
+  margin-bottom: 10px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: var(--green);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: #187049;
+}
+
+.btn.full {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- People ---------- */
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 5px;
+  background: var(--bg);
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  color: #fff;
+  font-weight: 800;
+  border-radius: 50%;
+}
+
+/* ---------- Expense and balance rows ---------- */
+.item,
+.balance {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.item:last-child,
+.balance:last-child {
+  border-bottom: none;
+}
+
+.item-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.item-text small {
+  color: var(--muted);
+}
+
+.item-amount {
+  font-weight: 800;
+}
+
+.del {
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--red);
+  background: var(--red-soft);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.del:hover {
+  background: #f9d3cb;
+}
+
+.pill {
+  padding: 6px 12px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.gets .pill {
+  color: #14653f;
+  background: var(--green-soft);
+}
+
+.pays .pill {
+  color: #a8301a;
+  background: var(--red-soft);
+}
+
+.hint {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* ---------- Tablet and phone: stack columns ---------- */
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .stat b {
+    font-size: 1.1rem;
+  }
+  .stat {
+    padding: 10px;
+  }
+  .item {
+    flex-wrap: wrap;
+  }
+}
