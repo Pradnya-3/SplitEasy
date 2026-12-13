@@ -270,3 +270,46 @@ button:focus-visible {
     flex-wrap: wrap;
   }
 }
+
+/* ---------- Added in Week 2: loading, error, remove person ---------- */
+.loading {
+  text-align: center;
+  margin-top: 80px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  color: #a8301a;
+  background: var(--red-soft);
+  border-radius: 14px;
+  font-weight: 700;
+}
+
+.error button {
+  color: #a8301a;
+  background: none;
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.chip-x {
+  padding: 0 2px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.chip-x:hover {
+  color: var(--red);
+}
