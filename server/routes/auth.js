@@ -2,7 +2,7 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
-
+const auth = require("../middleware/auth");
 const router = express.Router();
 
 
@@ -64,4 +64,8 @@ router.post("/login", async (req, res) => {
   }
 });
 
+// GET /api/auth/me 
+router.get("/me", auth, (req, res) => {
+  res.status(200).json({ user: safeUser(req.user) });
+});
 module.exports = router;
