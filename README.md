@@ -1,16 +1,17 @@
 # SplitEasy
 
-A simple app for splitting shared expenses among friends. Add people and expenses, see the total, each person's equal share, and who will receive or pay money. Data is saved in MongoDB, so it is still there after a page refresh.
+A multi-user app for splitting shared expenses among friends. Each user registers, logs in, and creates their own private groups. In a group, add expenses and see the total, each person's equal share, and who will receive or pay money. Everything is saved in MongoDB.
 
-Built with **React (Vite)**, **Node.js**, **Express**, **MongoDB Atlas**, and **Mongoose** for the CodGen MERN Full Stack virtual internship.
+Built with **React (Vite)**, **Node.js**, **Express**, **MongoDB Atlas**, **Mongoose**, **bcryptjs**, and **JSON Web Tokens**, for the CodGen MERN Full Stack virtual internship.
 
 ## Features
 
-- Add 2 to 6 people to a group, and remove a person (their expenses are removed too)
-- Add an expense with a description, amount, and who paid
-- Expense list, newest first, with the date and a delete button
+- Register and login with a hashed password and a JWT that expires in 7 days
+- Groups belong to a user: each account sees only its own groups and expenses
+- A group has a name and 2 to 6 member names
+- Add, list, and delete expenses inside a group (and edit through the API)
 - Total spent, equal share per person, and a balance for each person
-- Loading message, and an error message if the server is down or the input is wrong
+- Logout, and automatic logout when the token is missing, wrong, or expired
 - Works on laptop and phone screens
 
 ## Project structure
@@ -18,9 +19,11 @@ Built with **React (Vite)**, **Node.js**, **Express**, **MongoDB Atlas**, and **
 ```
 spliteasy/
 ├── client/   React (Vite) app
-└── server/   Express API and MongoDB models
-    ├── models/    Person.js, Expense.js
-    ├── routes/    people.js, expenses.js
+│   └── src/  App.jsx, AuthPage.jsx, GroupList.jsx, GroupPage.jsx, api.js
+└── server/   Express API
+    ├── middleware/  auth.js
+    ├── models/      User.js, Group.js, Expense.js
+    ├── routes/      auth.js, groups.js, expenses.js
     ├── server.js
     └── .env.example
 ```
@@ -41,9 +44,16 @@ Create a file named `.env` inside `server/` (copy `.env.example`) and add your o
 ```
 MONGO_URI=mongodb+srv://USERNAME:PASSWORD@cluster0.xxxxx.mongodb.net/spliteasy
 PORT=5000
+JWT_SECRET=change_me
 ```
 
-Use a password with letters and numbers only. In Atlas, allow your IP under Network Access.
+Use a long random text for `JWT_SECRET`. Generate one with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Use a database password with letters and numbers only, and allow your IP under Network Access in Atlas.
 
 ```bash
 npm run dev
@@ -63,31 +73,39 @@ npm run dev
 
 Open the `localhost` link that Vite prints (usually http://localhost:5173).
 
-The client talks to `http://localhost:5000` by default. To use a different server address, create `client/.env` with `VITE_API_URL=https://your-server-address`.
+The client talks to `http://localhost:5000` by default. To use another server address, create `client/.env` with `VITE_API_URL=https://your-server-address`.
 
 ## API
 
-| Method and path | What it does | Success |
-|---|---|---|
-| GET `/api/people` | List all people | 200 |
-| POST `/api/people` | Add a person. Body: `{ "name": "Aman" }`. Duplicate names are rejected. | 201 |
-| DELETE `/api/people/:id` | Remove a person and their expenses | 200 |
-| GET `/api/expenses` | List all expenses, newest first | 200 |
-| POST `/api/expenses` | Add an expense. Body: `{ "description": "Dinner", "amount": 900, "paidBy": "Aman" }` | 201 |
-| PUT `/api/expenses/:id` | Edit an expense | 200 |
-| DELETE `/api/expenses/:id` | Delete an expense | 200 |
+Send the token on protected routes: `Authorization: Bearer <token>`
 
-### Validation and errors
+| Method and path | What it does | Login needed | Success |
+|---|---|---|---|
+| POST `/api/auth/register` | Create an account. Body: `{ name, email, password }`. Returns token and user. | No | 201 |
+| POST `/api/auth/login` | Body: `{ email, password }`. Returns token and user. | No | 200 |
+| GET `/api/auth/me` | Return the logged-in user | Yes | 200 |
+| GET `/api/groups` | List only your groups | Yes | 200 |
+| POST `/api/groups` | Create a group. Body: `{ name, members }` (2 to 6 names) | Yes | 201 |
+| DELETE `/api/groups/:id` | Delete a group and its expenses | Yes | 200 |
+| GET `/api/groups/:id/expenses` | List a group's expenses, newest first | Yes | 200 |
+| POST `/api/groups/:id/expenses` | Add an expense. Body: `{ description, amount, paidBy }`. `paidBy` must be a member. | Yes | 201 |
+| PUT `/api/groups/:id/expenses/:expenseId` | Edit an expense | Yes | 200 |
+| DELETE `/api/groups/:id/expenses/:expenseId` | Delete an expense | Yes | 200 |
 
-- `400` for a missing name or description, an amount that is not above 0, an unknown person, a duplicate name, or more than 6 people
-- `404` when an id does not exist
+### Status codes
+
+- `400` for bad input: missing name or description, an invalid email, a short password, a duplicate email, an amount not above 0, a `paidBy` who is not a member, or a wrong number of members
+- `401` when the token is missing, wrong, or expired, or when the email or password is wrong at login
+- `404` when a group or expense does not exist, **or belongs to another user**, so nobody can tell that someone else's group exists
 - Errors are returned as `{ "error": "message" }`
+
+### Security notes
+
+- Passwords are hashed with bcryptjs and are never returned in any response
+- Every group query filters by the logged-in user's id
+- Secrets live in `server/.env`, which is not committed. Use `server/.env.example` as a template
 
 ## Example to check the logic
 
-People: Aman, Riya, Karan. Expenses: Aman paid 900, Riya paid 300, Karan paid 0.
+Members: Aman, Riya, Karan. Aman paid 900, Riya paid 300, Karan paid 0.
 Total is 1200 and each share is 400, so Aman will receive 500, Riya will pay 100, and Karan will pay 400.
-
-## Environment variables
-
-Real secrets live in `server/.env`, which is not committed to Git. Use `server/.env.example` as a template.
