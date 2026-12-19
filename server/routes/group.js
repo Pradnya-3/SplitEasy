@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const Group = require("../models/Group");
 const Expense = require("../models/Expense");
 const auth = require("../middleware/auth");
+const expenseRoutes = require("./expenses");
 
 const router = express.Router();
 
@@ -68,5 +69,7 @@ router.delete("/:id", async (req, res) => {
     res.status(500).json({ error: "Server error" });
   }
 });
+
+router.use("/:id/expenses", expenseRoutes);
 
 module.exports = router;
